@@ -1,0 +1,25 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Runtime libs for psycopg2 + Pillow + curl for healthchecks
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY scripts ./scripts
+
+ENV HOST=0.0.0.0 \
+    PORT=8000 \
+    UPLOAD_DIR=/tmp/uploads \
+    DISABLE_STARTUP_THREADS=true \
+    PYTHONUNBUFFERED=1 \
+    WEB_CONCURRENCY=2
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --proxy-headers --forwarded-allow-ips='*'"]

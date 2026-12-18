@@ -9,6 +9,9 @@
  * throwing (the card just renders in the default face).
  */
 
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 export type OgFont = {
   name: string;
   data: ArrayBuffer;
@@ -17,11 +20,20 @@ export type OgFont = {
 };
 
 const ORIGIN =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://feynman.wiki";
+  process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://feynman.wiki";
 
 let cache: Promise<OgFont[]> | null = null;
 
 async function grab(file: string): Promise<ArrayBuffer | null> {
+  // Prefer local bundled TTF from public/static/fonts (zero network latency and
+  // works in staging before DNS cutover). Fall back to HTTP fetch if absent.
+  try {
+    const localPath = path.join(process.cwd(), "public", "static", "fonts", file);
+    const buf = await readFile(localPath);
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  } catch {
+    // Fall through to remote fetch
+  }
   try {
     const res = await fetch(`${ORIGIN}/static/fonts/${file}`, {
       // The static asset is immutable; let the platform cache it.

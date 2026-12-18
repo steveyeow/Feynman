@@ -15,7 +15,8 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "https://api.feynman.wiki";
+const API_BASE =
+  process.env.API_BASE || process.env.NEXT_PUBLIC_API_BASE || "https://api.feynman.wiki";
 
 export const config = {
   matcher: ["/book/:path*", "/mind/:path*"],

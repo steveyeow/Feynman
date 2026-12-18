@@ -1,0 +1,52 @@
+name: Deploy Feynman to Azure Container Apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AZURE_RG: rg-feynman-noosphere-prod
+  AZURE_ACR: ${{ vars.AZURE_ACR }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.AZURE_ACR != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC or Service Principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build & push feynman-api image in ACR
+        run: |
+          SHA="${GITHUB_SHA::12}"
+          az acr build --registry "$AZURE_ACR" \
+            --image "feynman-api:${SHA}" --image "feynman-api:latest" \
+            --file Dockerfile.api .
+
+      - name: Build & push feynman-web image in ACR
+        run: |
+          SHA="${GITHUB_SHA::12}"
+          az acr build --registry "$AZURE_ACR" \
+            --image "feynman-web:${SHA}" --image "feynman-web:latest" \
+            --file web/Dockerfile ./web
+
+      - name: Roll out Container Apps & update Cron Job images
+        run: |
+          SHA="${GITHUB_SHA::12}"
+          ACR_SERVER="$(az acr show --name "$AZURE_ACR" --query loginServer -o tsv)"
+          az containerapp update -n feynman-api -g "$AZURE_RG" --image "${ACR_SERVER}/feynman-api:${SHA}"
+          az containerapp update -n feynman-web -g "$AZURE_RG" --image "${ACR_SERVER}/feynman-web:${SHA}"
+          for job in feynman-cron-seed-minds feynman-cron-discover feynman-cron-embed-minds \
+                     feynman-cron-voice-minds feynman-cron-mind-qa feynman-cron-prestore-overviews \
+                     feynman-cron-indexnow feynman-cron-egress-watch feynman-cron-symposiums; do
+            az containerapp job update -n "$job" -g "$AZURE_RG" --image "${ACR_SERVER}/feynman-api:${SHA}" || true
+          done

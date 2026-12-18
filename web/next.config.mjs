@@ -15,8 +15,12 @@
 const API_BASE =
   process.env.API_BASE || process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8001";
 
+const INDEXNOW_KEY =
+  (process.env.INDEXNOW_KEY || "feynman-indexnow-2026-05-26-7f3a").trim().toLowerCase();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   async redirects() {
     // The feature shipped briefly at /debate(s) before being renamed to
@@ -28,12 +32,20 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    // Local-dev proxy so the browser talks same-origin to the FastAPI on :8001.
-    // PRODUCTION rewrites (incl. SEO/OG/share → the Python backend) live in
-    // web/vercel.json — that file is also what makes feynman-web read its OWN
-    // config instead of falling back to the repo-root (Python) vercel.json.
+    // Proxy /api/* + SEO/OG/share endpoints to the FastAPI backend so the app
+    // works behind a single origin both in local dev and in containerized
+    // deployments (Azure Container Apps / Front Door, Docker, etc.).
     return [
       { source: "/api/:path*", destination: `${API_BASE}/api/:path*` },
+      { source: "/sitemap.xml", destination: `${API_BASE}/sitemap.xml` },
+      { source: "/sitemap", destination: `${API_BASE}/sitemap` },
+      { source: "/robots.txt", destination: `${API_BASE}/robots.txt` },
+      { source: "/llms.txt", destination: `${API_BASE}/llms.txt` },
+      { source: "/llms-full.txt", destination: `${API_BASE}/llms-full.txt` },
+      { source: `/${INDEXNOW_KEY}.txt`, destination: `${API_BASE}/${INDEXNOW_KEY}.txt` },
+      { source: "/book/:id/og.png", destination: `${API_BASE}/book/:id/og.png` },
+      { source: "/mind/:id/og.png", destination: `${API_BASE}/mind/:id/og.png` },
+      { source: "/share/:path*", destination: `${API_BASE}/share/:path*` },
     ];
   },
 };

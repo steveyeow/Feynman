@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.venv
+__pycache__
+*.pyc
+data/
+docs/
+tests/
+web/
+demo-ai-book-writer.html
+mind-consent-preview.html
+.env
+.env.*
+!.env.example

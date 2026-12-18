@@ -697,6 +697,9 @@ def _seed_minds_batch(batch_size: int = _SEED_BATCH_SIZE) -> int:
 
 
 _IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+_DISABLE_STARTUP_THREADS = _IS_SERVERLESS or os.getenv("DISABLE_STARTUP_THREADS", "").strip().lower() in (
+    "1", "true", "yes",
+)
 
 
 @app.on_event("startup")
@@ -706,8 +709,10 @@ def on_startup() -> None:
         config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     init_db()
 
-    if not _IS_SERVERLESS:
-        # Traditional server: use background threads as before
+    if not _DISABLE_STARTUP_THREADS:
+        # Traditional server: use background threads as before (disabled when
+        # external scheduled jobs — Vercel Cron or Azure Container Apps Jobs —
+        # drive seeding/discovery so replicas don't duplicate batch work).
         def _seed_and_backfill():
             _seed_minds_batch(len(SEED_MINDS))
             from .core.minds import backfill_mind_embeddings

@@ -11,11 +11,12 @@
  */
 
 // Server-side fetch needs an absolute base. Resolution order:
-//  1. NEXT_PUBLIC_API_BASE — explicit (e.g. two-project setup: Next + separate API)
-//  2. VERCEL_URL — same-origin on Vercel (single project; /api/* rewrites to the
-//     Python function), so SSR talks to the same deployment over https
-//  3. localhost — local dev (matches the feynman-backend launch config on :8001)
+//  1. API_BASE — runtime server-only URL (e.g. Azure Container Apps internal/external FQDN)
+//  2. NEXT_PUBLIC_API_BASE — build-time explicit URL
+//  3. VERCEL_URL — same-origin on Vercel
+//  4. localhost — local dev (matches the feynman-backend launch config on :8001)
 const SSR_BASE =
+  process.env.API_BASE ||
   process.env.NEXT_PUBLIC_API_BASE ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://127.0.0.1:8001");
 const isServer = typeof window === "undefined";
