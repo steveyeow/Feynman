@@ -300,6 +300,15 @@ def _deepseek_provider() -> OpenAICompatibleProvider:
     )
 
 
+def _infron_provider() -> OpenAICompatibleProvider:
+    return OpenAICompatibleProvider(
+        name="infron",
+        api_key=config.INFRON_API_KEY,
+        base_url=config.INFRON_BASE_URL,
+        chat_model=config.INFRON_CHAT_MODEL,
+    )
+
+
 def _novita_provider() -> OpenAICompatibleProvider:
     return OpenAICompatibleProvider(
         name="novita",
@@ -382,6 +391,8 @@ def get_provider(name: str) -> BaseProvider:
         return _kimi_provider()
     if name == "deepseek":
         return _deepseek_provider()
+    if name == "infron":
+        return _infron_provider()
     if name == "novita":
         return _novita_provider()
     if name == "anthropic":

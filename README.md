@@ -135,10 +135,11 @@ Edit `.env` to set your LLM provider keys. At least one is required:
 | `GEMINI_API_KEY` | Google Gemini | Recommended — supports embeddings + web search grounding |
 | `DEEPSEEK_API_KEY` | DeepSeek | Cost-effective chat, no embeddings |
 | `OPENAI_API_KEY` | OpenAI | GPT-4o-mini for chat, text-embedding-3-small for embeddings |
+| `INFRON_API_KEY` | [Infron](https://infron.ai/docs/frameworks-and-integrations/openai-sdk) | Chat only. Keep the vendor prefix in `INFRON_CHAT_MODEL` (default `openai/gpt-4o-mini`). |
 | `KIMI_API_KEY` | Moonshot Kimi | Chat only, no embeddings |
 | `ANTHROPIC_API_KEY` | Anthropic Claude | Chat only, no embeddings |
 
-The system auto-selects the best available provider and falls back through the chain: Gemini → DeepSeek → OpenAI → Kimi → Anthropic.
+Set `PROVIDER_ORDER` to control automatic selection and chat fallback. For example, `PROVIDER_ORDER=infron,gemini` tries Infron first for chat and skips it for embeddings. Configure a Gemini key for this example. To select Infron explicitly for chat, also set `CHAT_PROVIDER=infron`. Leave `EMBED_PROVIDER` on `auto` or select a provider with embedding support.
 
 ### Library settings
 
@@ -153,7 +154,7 @@ The system auto-selects the best available provider and falls back through the c
 
 - **Backend**: Python / FastAPI, SQLite with vector embeddings stored as BLOBs
 - **Frontend**: Vanilla JS SPA, hash-based routing, no framework dependencies
-- **LLM**: 5-provider auto-fallback (Gemini, DeepSeek, OpenAI, Kimi, Anthropic)
+- **LLM**: Configurable provider fallback for chat and automatic selection for embeddings
 - **RAG**: Cosine similarity over embeddings + Gemini Search Grounding
 - **Persistence**: Chat sessions in localStorage, book data in SQLite
 
