@@ -57,6 +57,10 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com").strip()
 ANTHROPIC_CHAT_MODEL = os.getenv("ANTHROPIC_CHAT_MODEL", "claude-sonnet-4-5-20250929").strip()
 
+INFRON_API_KEY = os.getenv("INFRON_API_KEY", "").strip()
+INFRON_BASE_URL = os.getenv("INFRON_BASE_URL", "https://llm.onerouter.pro/v1").strip()
+INFRON_CHAT_MODEL = os.getenv("INFRON_CHAT_MODEL", "openai/gpt-4o-mini").strip()
+
 NOVITA_API_KEY = os.getenv("NOVITA_API_KEY", "").strip()
 NOVITA_BASE_URL = os.getenv("NOVITA_BASE_URL", "https://api.novita.ai/openai").strip()
 NOVITA_CHAT_MODEL = os.getenv("NOVITA_CHAT_MODEL", "deepseek/deepseek-v3.2").strip()
